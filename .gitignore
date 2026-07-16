@@ -1,0 +1,15 @@
+# AI model — too big for GitHub (>100MB), gets copied to the Pi manually / re-downloads by name
+trashdemo/model/
+
+# temp capture + test junk
+trashdemo/shot.jpg
+trashdemo/_probe.jpg
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# macos
+.DS_Store
