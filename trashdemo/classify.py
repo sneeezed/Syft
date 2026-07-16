@@ -31,14 +31,19 @@ def _get_clf():
     return _clf
 
 
-def classify(image_path):
-    """Returns (label, score, is_recycle)."""
-    result = _get_clf()(Image.open(image_path))[0]  # top prediction
+def classify_pil(image):
+    """Classify a PIL image directly. Returns (label, score, is_recycle)."""
+    result = _get_clf()(image)[0]  # top prediction
     label = result["label"].lower()
     score = result["score"]
     # only recycle if it's a recyclable class AND the model is confident
     is_recycle = (label in RECYCLE) and (score >= CONFIDENCE)
     return label, score, is_recycle
+
+
+def classify(image_path):
+    """Returns (label, score, is_recycle)."""
+    return classify_pil(Image.open(image_path))
 
 
 if __name__ == "__main__":

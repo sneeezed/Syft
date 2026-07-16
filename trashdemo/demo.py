@@ -14,7 +14,8 @@ from classify import classify
 
 SERVO_PIN = 17  # signal wire on GPIO17
 
-servo = Servo(SERVO_PIN)
+# wider pulse range = big, full SG90 swing (default range is too subtle)
+servo = Servo(SERVO_PIN, min_pulse_width=0.0005, max_pulse_width=0.0025)
 cam = Picamera2()
 cam.configure(cam.create_still_configuration())
 cam.start()
@@ -26,12 +27,11 @@ def sort_once():
     label, score, is_recycle = classify("shot.jpg")
     print(f"Saw: {label} ({score:.0%})  ->  {'RECYCLE' if is_recycle else 'TRASH'}")
 
-    if is_recycle:
-        servo.max()   # tilt one way
-    else:
-        servo.min()   # tilt the other way
-    sleep(1.5)
-    servo.mid()       # return to center
+    servo.value = 1 if is_recycle else -1  # full swing to the dump side
+    sleep(0.8)                             # hold there so it's visible
+    servo.mid()                            # back to center
+    sleep(0.5)
+    servo.detach()                         # cut the signal -> no more jitter
 
 
 if __name__ == "__main__":
