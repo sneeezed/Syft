@@ -4,6 +4,11 @@ trashdemo/model/
 # temp capture + test junk
 trashdemo/shot.jpg
 trashdemo/_probe.jpg
+trashdemo/test.jpg
+
+# pigpio library compiled from source on the Pi — not part of this project
+trashdemo/pigpio-79/
+trashdemo/v79.tar.gz
 
 # python
 __pycache__/

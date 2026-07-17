@@ -8,14 +8,23 @@ Setup on the Pi (Bookworm 64-bit):
 Then:  python demo.py
 """
 from picamera2 import Picamera2
-from gpiozero import Servo
+from gpiozero import AngularServo
 from time import sleep
 from classify import classify
 
 SERVO_PIN = 17  # signal wire on GPIO17
 
-# wider pulse range = big, full SG90 swing (default range is too subtle)
-servo = Servo(SERVO_PIN, min_pulse_width=0.0005, max_pulse_width=0.0025)
+HOME_ANGLE = 0
+RECYCLE_ANGLE = 35
+TRASH_ANGLE = -35
+
+servo = AngularServo(
+    SERVO_PIN,
+    min_angle=-45,
+    max_angle=45,
+    min_pulse_width=0.0005,
+    max_pulse_width=0.0025,
+)
 cam = Picamera2()
 cam.configure(cam.create_still_configuration())
 cam.start()
@@ -27,11 +36,9 @@ def sort_once():
     label, score, is_recycle = classify("shot.jpg")
     print(f"Saw: {label} ({score:.0%})  ->  {'RECYCLE' if is_recycle else 'TRASH'}")
 
-    servo.value = 1 if is_recycle else -1  # full swing to the dump side
-    sleep(0.8)                             # hold there so it's visible
-    servo.mid()                            # back to center
-    sleep(0.5)
-    servo.detach()                         # cut the signal -> no more jitter
+    servo.angle = RECYCLE_ANGLE if is_recycle else TRASH_ANGLE
+    sleep(0.8)
+    servo.angle = HOME_ANGLE
 
 
 if __name__ == "__main__":
